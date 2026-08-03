@@ -31,7 +31,7 @@ export default function () {
     const seatMapParams = {
         headers: {
             'Content-Type': 'application/json',
-            // No identity headers needed since the backend generates and tracks guestIds natively
+            // Requires Bearer token in Authorization header for authenticated users
         },
         tags: { name: 'getSeatMap' },
     };

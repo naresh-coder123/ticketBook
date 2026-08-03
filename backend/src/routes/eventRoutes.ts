@@ -30,6 +30,6 @@ eventRouter.delete("/:eventId", authenticateUser, adminAuthenticate, deleteAnEve
 // Date Format need to provide is 2026-06-11T14:30:00.000Z
 // We have The Logical part of the Events + Seats Done check it Once 
 
-eventRouter.get("/:eventId/seats", getSeatMap);
+eventRouter.get("/:eventId/seats", authenticateUser, getSeatMap);
 
 export default eventRouter;

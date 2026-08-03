@@ -42,13 +42,13 @@ const EventContent = () => {
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-10">
-        <div className="mb-10 rounded-[2rem] border border-border bg-card/80 p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
+        <div className="mb-10 rounded-[2rem] border border-border bg-card/80 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="max-w-3xl">
-              <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+              <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
                 Upcoming Events
               </h1>
-              <p className="mt-3 text-base text-muted-foreground sm:text-lg">
+              <p className="mt-2 text-sm text-muted-foreground sm:text-lg">
                 Pick an event and grab your seat
               </p>
             </div>

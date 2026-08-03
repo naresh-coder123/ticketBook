@@ -39,18 +39,18 @@ export default function MyBookingsPage() {
   return (
     <div className="bg-gray-800 min-h-screen">
       <Navbar />
-      <main className="mx-auto px-6 py-10">
-        <div className="mb-10 rounded-[2rem] border border-border bg-card/70 p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+        <div className="mb-10 rounded-[2rem] border border-border bg-card/70 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
           <div className="max-w-3xl mb-6">
-            <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+            <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
               My Bookings
             </h1>
-            <p className="mt-3 text-base text-shadow-black sm:text-lg">
+            <p className="mt-2 text-sm text-shadow-black sm:text-lg">
               All your ticket reservations
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(["all", "CONFIRMED", "CANCELLED"] as const).map((f) => (
               <button
                 key={f}
@@ -80,7 +80,7 @@ export default function MyBookingsPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((booking) => (
             <BookingEventCard
               booking={booking}

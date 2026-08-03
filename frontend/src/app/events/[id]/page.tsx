@@ -82,9 +82,13 @@ const EventDetails = ({ params }: PageProps) => {
 
         console.log(seats);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load seats map:", err);
-      setError("Failed to load seats map.");
+      if (err.response?.status === 401) {
+        setError("Please log in to view the seat map and enter the queue.");
+      } else {
+        setError("Failed to load seats map.");
+      }
     }
   }, [id]);
 
@@ -146,7 +150,7 @@ const EventDetails = ({ params }: PageProps) => {
     } else {
       setMapQueueState((prev) => ({
         ...prev,
-        connectionType: "polling",
+        connectionType: "none",
       }));
     }
 
@@ -405,33 +409,33 @@ const EventDetails = ({ params }: PageProps) => {
   return (
     <div className="bg-gray-800 min-h-screen">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-6 py-10">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {loading && <p className="text-muted-foreground">Loading details...</p>}
         {error && <p className="text-destructive">{error}</p>}
 
         {event && (
           <div>
             <div
-              className="relative h-96 w-full bg-cover bg-center rounded-2xl overflow-hidden border border-border shadow-lg mb-10"
+              className="relative h-72 sm:h-80 md:h-96 w-full bg-cover bg-center rounded-2xl overflow-hidden border border-border shadow-lg mb-8 sm:mb-10"
               style={{ backgroundImage: `url(${event.imageUrl})` }}
             >
-              <div className="absolute inset-0 bg-linear-to-b from-black/30 via-black/40 to-black/70"></div>
+              <div className="absolute inset-0 bg-linear-to-b from-black/40 via-black/40 to-black/80"></div>
 
-              <div className="relative h-full flex flex-col justify-between p-8">
+              <div className="relative h-full flex flex-col justify-between p-5 sm:p-8">
                 <div>
-                  <p className="text-white/80 text-sm font-medium mb-2">
+                  <p className="text-white/80 text-xs sm:text-sm font-medium mb-1 sm:mb-2">
                     EVENT DETAILS
                   </p>
-                  <h1 className="text-5xl font-bold text-white mb-3">
+                  <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-2">
                     {event.name}
                   </h1>
-                  <p className="text-xl text-white/90 mb-4">{event.venue}</p>
+                  <p className="text-base sm:text-xl text-white/90 mb-2 sm:mb-4">{event.venue}</p>
                 </div>
 
-                <div className="flex items-end justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                   <div className="text-white">
-                    <p className="text-sm text-white/80 mb-1">📅 Event Date</p>
-                    <p className="text-lg font-semibold">
+                    <p className="text-xs sm:text-sm text-white/80 mb-0.5">📅 Event Date</p>
+                    <p className="text-sm sm:text-lg font-semibold">
                       {new Date(event.date).toLocaleDateString("en-US", {
                         weekday: "long",
                         month: "long",
@@ -441,14 +445,14 @@ const EventDetails = ({ params }: PageProps) => {
                     </p>
                   </div>
 
-                  <div className="text-right text-white">
-                    <p className="text-sm text-white/80 mb-1">
+                  <div className="text-left sm:text-right text-white">
+                    <p className="text-xs sm:text-sm text-white/80 mb-0.5">
                       🎫 Availability
                     </p>
-                    <p className="text-2xl font-bold">
+                    <p className="text-xl sm:text-2xl font-bold">
                       {availableSeatsCount} / {event.totalSeats}
                     </p>
-                    <p className="text-xs text-white/70 mt-1">
+                    <p className="text-[10px] sm:text-xs text-white/70">
                       seats available
                     </p>
                   </div>
@@ -457,11 +461,11 @@ const EventDetails = ({ params }: PageProps) => {
             </div>
 
             {/* SEATING BOX */}
-            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="mb-2 text-lg font-semibold text-foreground">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-sm">
+              <h3 className="mb-1 text-base sm:text-lg font-semibold text-foreground">
                 Select Your Seats
               </h3>
-              <p className="mb-6 text-sm text-muted-foreground">
+              <p className="mb-4 sm:mb-6 text-xs sm:text-sm text-muted-foreground">
                 Available: {availableSeatsCount} / {event.totalSeats}
               </p>
 
@@ -473,8 +477,8 @@ const EventDetails = ({ params }: PageProps) => {
                 />
               ) : !reservedSeat && !showQueue ? (
                 <>
-                  {/* SEAT GRID (10 columns across) */}
-                  <div className="max-h-100 grid grid-cols-10 gap-2 overflow-y-auto rounded-lg border border-border bg-muted p-4">
+                  {/* SEAT GRID (Responsive columns: 5 on mobile, 8 on tablet, 10 on desktop) */}
+                  <div className="max-h-96 grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 overflow-y-auto rounded-lg border border-border bg-muted p-3 sm:p-4">
                     {seats.map((singleSeat: seatType) => {
                       let bgColor =
                         "border-secondary/30 bg-secondary/20 text-secondary-foreground hover:bg-secondary/30";
@@ -495,7 +499,7 @@ const EventDetails = ({ params }: PageProps) => {
                           disabled={
                             singleSeat.status !== "AVAILABLE" || isLocking
                           }
-                          className={`flex h-10 items-center justify-center rounded border text-xs font-medium transition-all ${isCurrentlySelected ? "scale-95 border-primary bg-primary text-primary-foreground ring-2 ring-primary/20" : bgColor}`}
+                          className={`flex h-10 sm:h-11 items-center justify-center rounded border text-xs font-semibold transition-all ${isCurrentlySelected ? "scale-95 border-primary bg-primary text-primary-foreground ring-2 ring-primary/20" : bgColor}`}
                           onClick={() => setSelectedSeat(singleSeat)}
                         >
                           {singleSeat.seatNumber}
@@ -505,29 +509,29 @@ const EventDetails = ({ params }: PageProps) => {
                   </div>
 
                   {/* LEGEND */}
-                  <div className="mt-4 flex justify-center gap-4 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1">
+                  <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
                       <span className="inline-block h-3 w-3 rounded border border-secondary/30 bg-secondary/20"></span>{" "}
                       Available
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span className="inline-block h-3 w-3 rounded border border-accent/30 bg-accent/20"></span>{" "}
                       Locked
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span className="inline-block h-3 w-3 rounded border border-border bg-muted"></span>{" "}
                       Booked
                     </div>
                   </div>
 
-                  {/* ACTION BOTTOM BAR (Shows up only when a seat is picked) */}
+                  {/* ACTION BOTTOM BAR */}
                   {selectedSeat && (
-                    <div className="mt-6 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/10 p-4">
+                    <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4">
                       <div>
-                        <p className="text-sm font-medium text-primary">
+                        <p className="text-xs sm:text-sm font-medium text-primary">
                           You selected seat:
                         </p>
-                        <h4 className="text-xl font-bold text-primary">
+                        <h4 className="text-lg sm:text-xl font-bold text-primary">
                           {selectedSeat.seatNumber}
                         </h4>
                       </div>
@@ -542,7 +546,7 @@ const EventDetails = ({ params }: PageProps) => {
                         whileTap={{ scale: 0.9 }}
                         onClick={handleReserveSeat}
                         disabled={isLocking}
-                        className="rounded-lg bg-primary px-5 py-2.5 text-sm cursor-pointer hover:bg-black duration-300 font-semibold text-primary-foreground shadow-sm transition disabled:bg-primary/60"
+                        className="w-full sm:w-auto rounded-lg bg-primary px-5 py-2.5 text-sm cursor-pointer hover:bg-black duration-300 font-semibold text-primary-foreground shadow-sm transition disabled:bg-primary/60 text-center"
                       >
                         {isLocking ? "Reserving..." : "Reserve Seat"}
                       </motion.button>

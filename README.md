@@ -351,7 +351,7 @@ In order to Get started with Load Testing locally -
 
 4. **BullMQ decouples payment from HTTP** — The API returns `202 Accepted` immediately; a background worker simulates gateway latency, runs the DB transaction, and broadcasts results over WebSockets (to both the user booking and to the seat map that someone has booked).
 
-5. **Dual transport for queue updates** — Authenticated users get live Socket.IO updates; guests and fallback clients poll every 5 seconds.
+5. **Dual transport for queue updates** — Authenticated users get live Socket.IO updates, with HTTP polling available as a fallback.
 
 6. **Startup queue cleanup** — On Redis connect, stale `waiting_queue:*` and `active_users:*` keys are scanned and cleared to avoid ghost queue state after server restarts.
 

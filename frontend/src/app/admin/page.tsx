@@ -193,17 +193,17 @@ const Admin = () => {
     <AdminProtect>
       <div className="min-h-screen bg-gray-800">
         <Nav />
-        <main className="mx-auto max-w-7xl px-6 py-10">
-          <div className="mb-10 rounded-4xl border border-border bg-card p-8 shadow-sm">
+        <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-10">
+          <div className="mb-10 rounded-4xl border border-border bg-card p-5 sm:p-8 shadow-sm">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-primary">
                   Admin dashboard
                 </p>
-                <h1 className="mt-3 text-3xl font-semibold text-foreground sm:text-4xl">
+                <h1 className="mt-2 text-2xl font-semibold text-foreground sm:text-4xl">
                   Manage events & sessions
                 </h1>
-                <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
+                <p className="mt-2 max-w-2xl text-xs text-muted-foreground sm:text-base">
                   Use this page to preview event details, edit metadata, and
                   prepare new shows before publishing.
                 </p>
@@ -219,10 +219,10 @@ const Admin = () => {
               </button>
             </div>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-1">
+            <div className="mt-6 grid gap-4 md:grid-cols-1">
               <div className="rounded-3xl border border-border bg-muted p-4">
-                <p className="text-sm text-muted-foreground">Total events</p>
-                <p className="mt-2 text-3xl font-semibold text-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground">Total events</p>
+                <p className="mt-1 text-2xl sm:text-3xl font-semibold text-foreground">
                   {events.length}
                 </p>
               </div>
@@ -262,7 +262,7 @@ const Admin = () => {
                   Loading events...
                 </div>
               ) : (
-                <div className="grid gap-4 xl:grid-cols-2">
+                <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                   {filteredEvents.map((event) => (
                     <AdminEventCard
                       key={event.id}
@@ -273,7 +273,7 @@ const Admin = () => {
                     />
                   ))}
                   {filteredEvents.length === 0 && (
-                    <div className="rounded-3xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+                    <div className="rounded-3xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground col-span-full">
                       No matching events found. Try another search term or
                       create a new event.
                     </div>
@@ -282,7 +282,7 @@ const Admin = () => {
               )}
             </div>
 
-            <div className="sticky top-6">
+            <div className="xl:sticky xl:top-6">
               <div className="rounded-4xl border border-border bg-card p-6 shadow-sm">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>

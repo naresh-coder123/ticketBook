@@ -8,7 +8,6 @@ import {
 } from "../lib/constants.js";
 import { getIntegerId } from "../utils/getIntegerIds.js";
 import { AuthRequest } from "../middlewares/authMiddleware.js";
-import jwt from "jsonwebtoken";
 
 // For frontend Map in order for user to select seats which he wants to book
 const getSeatMap = async (req: Request, res: Response) => {
@@ -25,51 +24,16 @@ const getSeatMap = async (req: Request, res: Response) => {
   }
 
   const authReq = req as AuthRequest;
-  let queueUserId: string;
-  let newGuestCreated = false;
-  let guestSessionId: string | undefined;
-
-  // Optional authentication: check if a valid token is provided
-  const authHeader = req.headers.authorization;
-  let token = req.headers.cookie?.match(/token=([^;]+)/)?.[1];
-
-  if (!token && authHeader && authHeader.startsWith("Bearer")) {
-    token = authHeader.split(" ")[1];
+  if (!authReq.user?.userId) {
+    return res.status(401).json({ error: "Unauthorized access. Registered users only." });
   }
 
-  let authenticatedUserId: number | undefined;
-  if (token) {
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
-        userId: number;
-        email: string;
-      };
-      authenticatedUserId = decoded.userId;
-    } catch {
-      // Ignore invalid or expired token, treat as guest
-    }
-  }
-
-  if (authReq.user?.userId) {
-    queueUserId = String(authReq.user.userId);
-  } else if (authenticatedUserId) {
-    queueUserId = String(authenticatedUserId);
-  } else {
-    guestSessionId = req.headers["x-guest-session-id"] as string;
-    if (!guestSessionId) {
-      guestSessionId = req.headers.cookie?.match(/guest_session=([^;]+)/)?.[1];
-    }
-    if (!guestSessionId) {
-      guestSessionId = `guest_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-      newGuestCreated = true;
-    }
-    queueUserId = guestSessionId;
-  }
+  const queueUserId = String(authReq.user.userId);
 
   const queueKey = REDIS_KEYS.waitingQueue(newId);
   const activeKey = REDIS_KEYS.activeUsers(newId);
 
-  // Check if user (auth or guest) is already in active pool
+  // Check if registered user is already in active pool
   let isActive = await redisClient.sismember(activeKey, queueUserId);
 
   if (!isActive) {
@@ -98,16 +62,6 @@ const getSeatMap = async (req: Request, res: Response) => {
     isActive = await redisClient.sismember(activeKey, queueUserId);
 
     if (!isActive) {
-      // Set the guest_session cookie if it was newly created
-      if (newGuestCreated && guestSessionId) {
-        res.cookie("guest_session", guestSessionId, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "strict",
-          maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
-        });
-      }
-
       // Still in queue, get queue position
       const rank = await redisClient.zrank(queueKey, queueUserId);
       const queuePosition = rank !== null ? rank + 1 : 1;
@@ -117,16 +71,6 @@ const getSeatMap = async (req: Request, res: Response) => {
         message: "You are in the waiting queue.",
       });
     }
-  }
-
-  // Set the guest_session cookie if it was newly created and user is active
-  if (newGuestCreated && guestSessionId) {
-    res.cookie("guest_session", guestSessionId, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
-    });
   }
 
   // User is ACTIVE, serve seat map directly from Redis

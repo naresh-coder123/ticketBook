@@ -96,21 +96,18 @@ const BookingEventCard: React.FC<bookingEventProps> = ({
           </p>
         </div>
 
-        <div className="flex gap-2">
-          <div className="flex items-center gap-4">
-            {/* Your Link */}
-            <a
-              href={`/events/${booking.seat.eventId}`}
-              className="flex-1 p-2 text-center text-md text-blue-400 hover:bg-blue-700 hover:text-white duration-200 rounded-xl items-center font-medium"
-            >
-              View Event →
-            </a>
-          </div>
+        <div className="flex items-center gap-2 pt-1">
+          <a
+            href={`/events/${booking.seat.eventId}`}
+            className="flex-1 px-3 py-2 text-center text-sm text-blue-300 bg-blue-900/30 hover:bg-blue-600 hover:text-white duration-200 rounded-lg font-semibold"
+          >
+            View Event →
+          </a>
 
           <button
             onClick={() => handleCancel(booking.id)}
             disabled={booking.status === "CANCELLED"}
-            className="flex-1 rounded-lg border border-destructive/30 px-3 py-2 text-xs text-red-300 transition hover:bg-red-600 hover:text-white duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 font-medium"
+            className="flex-1 rounded-lg border border-red-500/30 bg-red-950/20 px-3 py-2 text-xs text-red-300 transition hover:bg-red-600 hover:text-white duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 font-semibold"
           >
             Cancel
           </button>
