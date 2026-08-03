@@ -9,6 +9,7 @@ import Navbar from "@/components/Nav";
 import EventCard from "@/components/EventCard";
 import Searchbar from "@/components/Searchbar";
 import Footer from "@/components/Footer";
+import AuthProtect from "@/middleware/AuthProtect";
 
 const EventContent = () => {
   const { loading: authLoading } = useAuth();
@@ -38,44 +39,46 @@ const EventContent = () => {
   }, [authLoading, query]);
 
   return (
-    <div className="min-h-screen bg-gray-800 ">
-      <Navbar />
+    <AuthProtect>
+      <div className="min-h-screen bg-gray-800 ">
+        <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-10">
-        <div className="mb-10 rounded-[2rem] border border-border bg-card/80 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="max-w-3xl">
-              <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
-                Upcoming Events
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-lg">
-                Pick an event and grab your seat
-              </p>
-            </div>
-            <div className="w-full md:max-w-md">
-              <Searchbar placeholder="Search events by name or venue..." />
+        <main className="mx-auto max-w-7xl px-4 py-10">
+          <div className="mb-10 rounded-[2rem] border border-border bg-card/80 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div className="max-w-3xl">
+                <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
+                  Upcoming Events
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-lg">
+                  Pick an event and grab your seat
+                </p>
+              </div>
+              <div className="w-full md:max-w-md">
+                <Searchbar placeholder="Search events by name or venue..." />
+              </div>
             </div>
           </div>
-        </div>
 
-        {loading && <p className="text-muted-foreground">Loading events...</p>}
-        {error && <p className="text-destructive">{error}</p>}
+          {loading && <p className="text-muted-foreground">Loading events...</p>}
+          {error && <p className="text-destructive">{error}</p>}
 
-        {!loading && events.length === 0 && (
-          <p className="text-muted-foreground">
-            No events available right now.
-          </p>
-        )}
+          {!loading && events.length === 0 && (
+            <p className="text-muted-foreground">
+              No events available right now.
+            </p>
+          )}
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
-      </main>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </AuthProtect>
   );
 };
 

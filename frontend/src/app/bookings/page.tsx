@@ -6,6 +6,7 @@ import { bookingType } from "@/lib/types";
 import Navbar from "@/components/Nav";
 import BookingEventCard from "@/components/BookingEventCard";
 import { BookImage } from "lucide-react";
+import AuthProtect from "@/middleware/AuthProtect";
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<bookingType[]>([]);
@@ -37,59 +38,61 @@ export default function MyBookingsPage() {
     filter === "all" ? bookings : bookings.filter((b) => b.status === filter);
 
   return (
-    <div className="bg-gray-800 min-h-screen">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
-        <div className="mb-10 rounded-[2rem] border border-border bg-card/70 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
-          <div className="max-w-3xl mb-6">
-            <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
-              My Bookings
-            </h1>
-            <p className="mt-2 text-sm text-shadow-black sm:text-lg">
-              All your ticket reservations
-            </p>
+    <AuthProtect>
+      <div className="bg-gray-800 min-h-screen">
+        <Navbar />
+        <main className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+          <div className="mb-10 rounded-[2rem] border border-border bg-card/70 p-5 sm:p-8 shadow-sm shadow-zinc-900/5 backdrop-blur-sm">
+            <div className="max-w-3xl mb-6">
+              <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
+                My Bookings
+              </h1>
+              <p className="mt-2 text-sm text-shadow-black sm:text-lg">
+                All your ticket reservations
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {(["all", "CONFIRMED", "CANCELLED"] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition ${
+                    filter === f
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-shadow-black hover:border-primary/40"
+                  }`}
+                >
+                  {f === "all" ? "All" : f.charAt(0) + f.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {(["all", "CONFIRMED", "CANCELLED"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`rounded-full border px-4 py-1.5 text-sm transition ${
-                  filter === f
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-shadow-black hover:border-primary/40"
-                }`}
-              >
-                {f === "all" ? "All" : f.charAt(0) + f.slice(1).toLowerCase()}
-              </button>
+          {loading && (
+            <p className="text-muted-foreground">Loading bookings...</p>
+          )}
+          {error && <p className="text-destructive">{error}</p>}
+
+          {!loading && !error && filtered.length === 0 && (
+            <div className="py-16 text-center text-muted-foreground">
+              <p className="mb-3 text-4xl">🎟️</p>
+              <p className="font-medium text-foreground">No bookings found</p>
+              <p className="mt-1 text-sm">Book an event to see it here</p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((booking) => (
+              <BookingEventCard
+                booking={booking}
+                handleCancel={handleCancel}
+                key={booking.id}
+              />
             ))}
           </div>
-        </div>
-
-        {loading && (
-          <p className="text-muted-foreground">Loading bookings...</p>
-        )}
-        {error && <p className="text-destructive">{error}</p>}
-
-        {!loading && !error && filtered.length === 0 && (
-          <div className="py-16 text-center text-muted-foreground">
-            <p className="mb-3 text-4xl">🎟️</p>
-            <p className="font-medium text-foreground">No bookings found</p>
-            <p className="mt-1 text-sm">Book an event to see it here</p>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((booking) => (
-            <BookingEventCard
-              booking={booking}
-              handleCancel={handleCancel}
-              key={booking.id}
-            />
-          ))}
-        </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </AuthProtect>
   );
 }
