@@ -5,7 +5,10 @@
 import {io} from "socket.io-client";
 
 //get backend url
-const SOCKET_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
+const SOCKET_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://ticketbook-production.up.railway.app"
+).replace(/\/$/, "");
 
 //Connect to web socket server 
 //autoConnect :false means we turn it on manually only when a user logs in!

@@ -84,7 +84,11 @@ const Login = () => {
         <button
           type="button"
           onClick={() => {
-            window.location.href = "http://localhost:5000/api/auth/google";
+            const apiUrl = (
+              process.env.NEXT_PUBLIC_API_URL ||
+              "https://ticketbook-production.up.railway.app"
+            ).replace(/\/$/, "");
+            window.location.href = `${apiUrl}/api/auth/google`;
           }}
           className="mt-3 w-full rounded-lg hover hover:bg-black hover:text-white hover:font-bold bg-background py-2 text-foreground transition duration-150 cursor-pointer"
         >

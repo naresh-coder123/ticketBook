@@ -33,9 +33,12 @@ router.get(
     const { token, user } = req.user as any;
 
     const encodedUser = encodeURIComponent(JSON.stringify(user));
+    const frontendUrl = (
+      process.env.FRONTEND_URL || "http://localhost:3000"
+    ).replace(/\/$/, "");
 
     res.redirect(
-      `http://localhost:3000/auth/callback?token=${token}&user=${encodedUser}`,
+      `${frontendUrl}/auth/callback?token=${token}&user=${encodedUser}`,
     );
   },
 );
