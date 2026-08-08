@@ -59,6 +59,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     router.push("/home");
   };
 
+  const loginWithToken = (token: string, user: userType) => {
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+
+    setToken(token);
+    setUser(user);
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -71,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout }}
+      value={{ user, token, loading, login, register, loginWithToken, logout }}
     >
       {children}
     </AuthContext.Provider>
