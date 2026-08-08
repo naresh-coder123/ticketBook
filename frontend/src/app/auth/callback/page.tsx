@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, Suspense } from "react";
+import { useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
@@ -9,19 +9,29 @@ function CallbackContent() {
   const params = useSearchParams();
   const router = useRouter();
   const { loginWithToken } = useAuth();
+  const processedRef = useRef(false);
 
   useEffect(() => {
+    if (processedRef.current) return;
+
     const token = params.get("token");
     const userParam = params.get("user");
 
     if (token && userParam) {
+      processedRef.current = true;
       try {
-        const userObj = JSON.parse(decodeURIComponent(userParam));
+        let userObj: any;
+        try {
+          userObj = JSON.parse(userParam);
+        } catch {
+          userObj = JSON.parse(decodeURIComponent(userParam));
+        }
+
         loginWithToken(token, userObj);
-        router.push("/events");
+        router.replace("/events");
       } catch (err) {
         console.error("Failed to parse user from query param", err);
-        router.push("/login");
+        router.replace("/login");
       }
     }
   }, [params, router, loginWithToken]);

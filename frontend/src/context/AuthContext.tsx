@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   ReactNode,
 } from "react";
 
@@ -32,7 +33,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(false);
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const res = await api.post("/api/auth/login", { email, password });
 
     const { token, user } = res.data;
@@ -44,9 +45,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(user);
 
     router.push("/home");
-  };
+  }, [router]);
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = useCallback(async (name: string, email: string, password: string) => {
     const res = await api.post("/api/auth/register", { name, email, password });
     const { token, user } = res.data;
 
@@ -57,17 +58,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(user);
 
     router.push("/home");
-  };
+  }, [router]);
 
-  const loginWithToken = (token: string, user: userType) => {
+  const loginWithToken = useCallback((token: string, user: userType) => {
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
 
     setToken(token);
     setUser(user);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
@@ -75,7 +76,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
 
     router.push("/login");
-  };
+  }, [router]);
 
   return (
     <AuthContext.Provider
